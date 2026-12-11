@@ -1,0 +1,18 @@
+{
+    "threshold": 0.24,
+    "features": [
+        "step",
+        "amount",
+        "oldbalanceOrg",
+        "newbalanceOrig",
+        "oldbalanceDest",
+        "newbalanceDest",
+        "type_CASH_OUT",
+        "type_TRANSFER",
+        "org_change",
+        "dest_change",
+        "amount_ratio",
+        "is_sender_zero",
+        "is_full_credit"
+    ]
+}

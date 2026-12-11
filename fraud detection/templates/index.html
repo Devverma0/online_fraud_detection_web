@@ -1,0 +1,69 @@
+
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <div class="header">
+    <h1>🔐 Online Payment Fraud Detection</h1>
+    <p class="subtitle">Enter transaction details to check for fraud — model + rule-based checks</p>
+  </div>
+  <form id="txForm" action="/predict" method="post">
+    <div class="grid">
+      <div class="field"><label>Amount</label><input name="amount" type="number" step="any" required></div>
+      <div class="field"><label>Sender Old Balance</label><input name="oldbalanceOrg" type="number" step="any" required></div>
+      <div class="field"><label>Sender New Balance</label><input name="newbalanceOrig" type="number" step="any" required></div>
+      <div class="field"><label>Receiver Old Balance</label><input name="oldbalanceDest" type="number" step="any" required></div>
+      <div class="field"><label>Receiver New Balance</label><input name="newbalanceDest" type="number" step="any" required></div>
+      <div class="field"><label>Transaction Type</label>
+        <select name="type">
+          <option value="TRANSFER">TRANSFER</option>
+          <option value="CASH_OUT">CASH_OUT</option>
+          <option value="CASH_IN">CASH_IN</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn primary">🧠 Predict</button>
+      <button type="button" id="loadFraud" class="btn">🔁 Load Fraud Sample</button>
+      <button type="button" id="loadLegit" class="btn">✅ Load Legit Sample</button>
+    </div>
+  </form>
+  <div class="result">
+    {% if result %}
+      <div class="status {{ 'fraud' if result=='Fraudulent' else 'legit' }}">
+        <h2>{{ '🚨 Fraudulent Transaction Detected' if result=='Fraudulent' else '✅ Legitimate Transaction' }}</h2>
+      </div>
+    {% elif error %}
+      <div class="status error"><h2>{{ error }}</h2></div>
+    {% else %}
+      <p class="note">Model available: {{ 'Yes' if model_available else 'No — using rules only' }}</p>
+    {% endif %}
+    {% if flags %}
+      <div class="flags">
+        <h3>Rule Flags</h3>
+        <ul>
+          {% for f in flags %}
+            <li>{{ f }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<script>
+const fraudSample = {
+  amount: 10000, oldbalanceOrg: 0, newbalanceOrig: 0, oldbalanceDest: 0, newbalanceDest: 10000, type: 'TRANSFER'
+};
+const legitSample = {
+  amount: 950, oldbalanceOrg: 5000, newbalanceOrig: 4050, oldbalanceDest: 1200, newbalanceDest: 2150, type: 'CASH_OUT'
+};
+function fillForm(sample){
+  const form = document.getElementById('txForm');
+  for(const k in sample){
+    const el = form.elements[k];
+    if(el) el.value = sample[k];
+  }
+}
+document.getElementById('loadFraud').addEventListener('click', ()=> fillForm(fraudSample));
+document.getElementById('loadLegit').addEventListener('click', ()=> fillForm(legitSample));
+</script>
+{% endblock %}
